@@ -20,18 +20,23 @@ do
     esac
 done
 
+# Run from the script's directory so the config files below are found regardless of where install.sh is invoked from
+cd "$(dirname "$0")" || { echo -e "ERROR: cannot cd to the ezsh directory. Aborting.\n"; exit 1; }
+
 if command -v zsh &> /dev/null && command -v git &> /dev/null && command -v wget &> /dev/null; then
-    echo -e "ZSH and Git are already installed\n"
+    echo -e "ZSH Git Wget are already installed\n"
 else
-    if sudo apt install -y zsh git wget autoconf || sudo pacman -S zsh git wget || sudo dnf install -y zsh git wget || sudo yum install -y zsh git wget || sudo brew install git zsh wget || pkg install git zsh wget ; then
-        echo -e "zsh wget and git Installed\n"
+    if sudo apt install -y zsh git wget autoconf || sudo pacman -S zsh git wget || sudo dnf install -y zsh git wget || sudo yum install -y zsh git wget || brew install git zsh wget || pkg install git zsh wget ; then
+        echo -e "zsh wget git wget Installed\n"
     else
         echo -e "Please install the following packages first, then try again: zsh git wget \n" && exit
     fi
 fi
 
-if mv -n ~/.zshrc ~/.zshrc-backup-$(date +"%Y-%m-%d"); then # backup .zshrc
-    echo -e "Backed up the current .zshrc to .zshrc-backup-date\n"
+if [ -f "$HOME/.zshrc" ]; then # backup .zshrc; timestamped so same-day re-runs never overwrite an existing backup
+    zshrc_backup="$HOME/.zshrc-backup-$(date +"%Y-%m-%d_%H%M%S")"
+    mv "$HOME/.zshrc" "$zshrc_backup" || { echo -e "ERROR: failed to back up your current .zshrc. Aborting, nothing else was changed.\n"; exit 1; }
+    echo -e "Backed up the current .zshrc to $zshrc_backup\n"
 fi
 
 echo -e "The setup will be installed in '~/.config/ezsh'\n"
@@ -53,6 +58,12 @@ elif [ -d ~/.oh-my-zsh ]; then
     git -C ~/.config/ezsh/oh-my-zsh remote set-url origin https://github.com/ohmyzsh/ohmyzsh.git
 else
     git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git ~/.config/ezsh/oh-my-zsh
+fi
+
+sleep 1
+if [ ! -f "$HOME/.config/ezsh/oh-my-zsh/oh-my-zsh.sh" ]; then    # .zshrc sources this file; abort instead of copying it and leaving a broken shell
+    echo -e "ERROR: oh-my-zsh did not install correctly. Aborting; your previous .zshrc is kept as ~/.zshrc-backup-*\n"
+    exit 1
 fi
 
 cp -f .zshrc ~/

@@ -1,4 +1,8 @@
-export TERM="xterm-256color"
+# Only upgrade a plain 8-colour 'xterm' TERM to its 256-colour variant.
+# Never override TERM set by tmux/screen/kitty/etc. — they know their own capabilities best.
+if [[ "$TERM" == "xterm" ]]; then
+    export TERM="xterm-256color"
+fi
 # If you come from bash you might have to change your $PATH.
 # export PATH=$HOME/bin:/usr/local/bin:$PATH
 
