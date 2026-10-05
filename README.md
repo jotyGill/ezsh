@@ -3,7 +3,6 @@ A simple script to setup an awesome shell environment.
 Quickly install and setup zsh and oh-my-zsh (https://github.com/ohmyzsh/ohmyzsh/) with
 * powerlevel10k theme (https://github.com/romkatv/powerlevel10k)
 * Nerd-Fonts (https://github.com/ryanoasis/nerd-fonts)
-* zsh-completions (https://github.com/zsh-users/zsh-completions)
 * zsh-autosuggestions (https://github.com/zsh-users/zsh-autosuggestions)
 * zsh-syntax-highlighting (https://github.com/zsh-users/zsh-syntax-highlighting)
 * history-substring-search (https://github.com/zsh-users/zsh-history-substring-search)
@@ -39,7 +38,7 @@ Watch this to get an idea of what your Shell (life) could be like!
 
 ## Installation
 Requirements:
-* `git` to clone it.
+* `zsh`, `git`, `wget`, `curl` and `tar`
 * `python3` or `python` is required to run option '-c' which copies history from .bash_history
 
 ``` bash

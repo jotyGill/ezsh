@@ -58,7 +58,6 @@ ZSH_THEME="powerlevel10k/powerlevel10k"
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
 plugins=(
-    # zsh-completions   INSTALL METHOD CHANGED https://github.com/zsh-users/zsh-completions/issues/603
     zsh-autosuggestions     # Disable if you are using Marker, otherwise enable
     zsh-syntax-highlighting
     history-substring-search
@@ -85,8 +84,6 @@ plugins=(
 # Remove plugins from the default list above in your own config file using:
 # plugins=(${plugins:#pluginname})
 # plugins=(${plugins:#zsh-autosuggestions})
-
-# fpath+="${ZSH_CUSTOM:-"$ZSH/custom"}/plugins/zsh-completions/src"   # install zsh-completions, if you need it
 
 # source $ZSH/oh-my-zsh.sh          # This is now run in .zshrc after importing user configs from ~/.config/ezsh/zshrc/* files 
 
@@ -131,11 +128,6 @@ NPM_PACKAGES="${HOME}/.npm"
 PATH="$NPM_PACKAGES/bin:$PATH"
 
 [[ -s "$HOME/.config/ezsh/marker/marker.sh" ]] && source "$HOME/.config/ezsh/marker/marker.sh"
-
-# autoload -U compinit && compinit -C -d ~/.cache/zsh/.zcompdump        # zsh-completions
-# autoload bashcompinit                 # bash completions
-# bashcompinit
-
 
 # QuickZsh
 SAVEHIST=50000      #save upto 50,000 lines in history. oh-my-zsh default is 10,000

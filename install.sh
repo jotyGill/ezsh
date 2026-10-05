@@ -29,7 +29,7 @@ fi
 
 # Check required commands and tell the user exactly how to install any that are missing
 missing=()
-for cmd in zsh git wget; do
+for cmd in zsh git wget curl tar; do
     command -v "$cmd" &> /dev/null || missing+=("$cmd")
 done
 if [ ${#missing[@]} -gt 0 ]; then
@@ -51,7 +51,7 @@ if [ ${#missing[@]} -gt 0 ]; then
     fi
     exit 1
 fi
-echo -e "zsh, git and wget are already installed\n"
+echo -e "zsh, git, wget, curl and tar are already installed\n"
 
 if [ -f "$HOME/.zshrc" ]; then # backup .zshrc; timestamped so same-day re-runs never overwrite an existing backup
     zshrc_backup="$HOME/.zshrc-backup-$(date +"%Y-%m-%d_%H%M%S")"
@@ -107,12 +107,6 @@ if [ -d ~/.config/ezsh/oh-my-zsh/custom/plugins/zsh-syntax-highlighting ]; then
     cd ~/.config/ezsh/oh-my-zsh/custom/plugins/zsh-syntax-highlighting && git pull
 else
     git clone --depth=1 https://github.com/zsh-users/zsh-syntax-highlighting.git ~/.config/ezsh/oh-my-zsh/custom/plugins/zsh-syntax-highlighting
-fi
-
-if [ -d ~/.config/ezsh/oh-my-zsh/custom/plugins/zsh-completions ]; then
-    cd ~/.config/ezsh/oh-my-zsh/custom/plugins/zsh-completions && git pull
-else
-    git clone --depth=1 https://github.com/zsh-users/zsh-completions ~/.config/ezsh/oh-my-zsh/custom/plugins/zsh-completions
 fi
 
 if [ -d ~/.config/ezsh/oh-my-zsh/custom/plugins/zsh-history-substring-search ]; then
@@ -221,20 +215,21 @@ else
     echo -e "\nNot copying bash_history to zsh_history, as --cp-hist or -c is not supplied\n"
 fi
 
+zsh_bin="$(command -v zsh)"
 if [ "$noninteractive_flag" = true ]; then
     echo -e "Installation complete, exit terminal and enter a new zsh session\n"
-    echo -e "Make sure to change zsh to default shell by running: chsh -s $(which zsh)"
+    echo -e "Make sure to change zsh to default shell by running: chsh -s $zsh_bin"
     echo -e "In a new zsh session manually run: build-fzf-tab-module"
 else
     # source ~/.zshrc
     echo -e "\nSudo access is needed to change default shell\n"
 
-    if chsh -s $(which zsh) && /bin/zsh -i -c 'omz update'; then
+    if chsh -s "$zsh_bin"; then
+        "$zsh_bin" -i -c 'omz update' || echo -e "\nNOTE: 'omz update' did not succeed (network issue?), you can run it again later\n"
         echo -e "Installation complete, exit terminal and enter a new zsh session"
         echo -e "In a new zsh session manually run: build-fzf-tab-module"
     else
-        echo -e "Something is wrong"
-
+        echo -e "ERROR: could not change the default shell. Run this manually, then start a new zsh session run:\n sudo chsh -s $zsh_bin\n"
     fi
 fi
 exit
