@@ -4,7 +4,7 @@
 
 # This file is created by ezsh setup.
 # Place all your .zshrc configurations / overrides in a single or multiple files under ~/.config/ezsh/zshrc/ folder
-# Your original .zshrc is backed up at ~/.zshrc-backup-%y-%m-%d
+# Your original .zshrc is backed up at ~/.zshrc-backup-<date_time>
 
 # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
 # Initialization code that may require console input (password prompts, [y/n]

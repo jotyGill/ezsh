@@ -12,7 +12,7 @@ Quickly install and setup zsh and oh-my-zsh (https://github.com/ohmyzsh/ohmyzsh/
 * todotxt (https://github.com/todotxt/todo.txt-cli)
 
 Sets following useful aliases and ohmyzsh plugins. **You can add more or overwrite these in your personal zsh config files under `~/.config/ezsh/zshrc/`** 
-* l="ls -lah"         - just type "l" instead of "ls -lah"
+* l="ls --hyperlink=auto -lAhrtF"   - list everything, clickable links
 * alias k="k -h"	  - show human readable filesizes, in kb, mb etc
 * e="exit"
 * a='eza -la --git --colour-scale all -g --smart-group --icons always' - eza is the new ls
@@ -46,6 +46,7 @@ git clone https://github.com/jotyGill/ezsh
 cd ezsh
 ./install.sh -c        # only run with '-c' the first time, running multiple times will duplicate history entries
 ```
+Options: `-c`/`--cp-hist` copies your bash history (first run only), `-n`/`--non-interactive` skips the default-shell change and omz update at the end, `--help` shows usage.
 This will install the setup under `~/.config/ezsh/`
 Change your terminal's fonts to either "RobotoMono Nerd Font" or "Hack Nerd Font" or "DejaVu Sans Mono Nerd Fonts".
 You can also manually install Nerd Fonts of your choice.
@@ -53,18 +54,18 @@ You can also manually install Nerd Fonts of your choice.
 ## Notes
 * Make sure to use any terminal besides QTerminal (default one in kali-xfce), here back space doesn't work for some reason (alt+back does). I recommend xfce4-terminal for Kali
 
-* If you are already using zsh, your zsh config will be backed up to .zshrc-backup-date
+* If you are already using zsh, your zsh config will be backed up to ~/.zshrc-backup-<date_time>
 
 * If the text/icons look broken, make sure your terminal is using one of the Nerd fonts. [discussion](https://github.com/powerline/fonts/issues/185). I recommend "RobotoMono Nerd Font"
 
-* marker's shortcut "Ctr+t" clashed with fzf so I rebound it to "Ctr +b"
+* My marker fork has non-conflicting shortcuts with fzf and other tools; Ctrl-space to search, Ctrl-k to bookmark, Ctrl+f to jump to the next placeholder
 
-* All oh-my-zsh plugins are installed under ~/.config/ezsh/oh-my-zsh/plugin, Other tools (fzf,marker,todo) are installed in ~/.config/ezsh/
+* oh-my-zsh plugins are installed under ~/.config/ezsh/oh-my-zsh/plugins and ~/.config/ezsh/oh-my-zsh/custom/plugins, other tools (fzf, marker, todo) are installed in ~/.config/ezsh/
 
 * If you use Marker, disable zsh-autosuggestions as it has a conflict with Marker (completion looks ugly). Add `plugins=(${plugins:#(zsh-autosuggestions)})` into your personal config file to remove it
 
-* The look of the shell can be very easily customised[https://github.com/bhilburn/powerlevel9k#prompt-customization] by overwriting POWERLEVEL10K settings
-in your personal config file under ~/.config/ezsh/zshrc/ . See example setup under example/personal_rc.zsh
+* The look of the shell can be very easily [customised](https://github.com/romkatv/powerlevel10k) by overwriting POWERLEVEL10K settings
+in your personal config file under ~/.config/ezsh/zshrc/ . See example setup under example-config/personal_rc.zsh
 
 Suggestions about more cool tools are always welcome :)
 

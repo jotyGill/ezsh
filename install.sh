@@ -4,6 +4,12 @@
 cp_hist_flag=false
 noninteractive_flag=false
 
+usage() {
+    echo "Usage: ./install.sh [-c|--cp-hist] [-n|--non-interactive]"
+    echo "  -c, --cp-hist          copy ~/.bash_history into ~/.zsh_history (only use this the first time)"
+    echo "  -n, --non-interactive  don't change the default shell or run omz update at the end"
+}
+
 # Loop through all arguments
 for arg in "$@"
 do
@@ -14,8 +20,14 @@ do
         --non-interactive|-n)
             noninteractive_flag=true
             ;;
+        --help|-h)
+            usage
+            exit 0
+            ;;
         *)
-            # Handle any other arguments or provide an error message
+            echo -e "Unknown option: $arg\n" >&2
+            usage
+            exit 1
             ;;
     esac
 done
@@ -72,7 +84,7 @@ if [ -d ~/.config/ezsh/oh-my-zsh ]; then
     echo -e "oh-my-zsh is already installed\n"
     git -C ~/.config/ezsh/oh-my-zsh remote set-url origin https://github.com/ohmyzsh/ohmyzsh.git
 elif [ -d ~/.oh-my-zsh ]; then
-    echo -e "oh-my-zsh in already installed at '~/.oh-my-zsh'. Moving it to '~/.config/ezsh/oh-my-zsh'"
+    echo -e "oh-my-zsh is already installed at '~/.oh-my-zsh'. Moving it to '~/.config/ezsh/oh-my-zsh'"
     export ZSH="$HOME/.config/ezsh/oh-my-zsh"
     mv ~/.oh-my-zsh ~/.config/ezsh/oh-my-zsh
     git -C ~/.config/ezsh/oh-my-zsh remote set-url origin https://github.com/ohmyzsh/ohmyzsh.git
