@@ -23,15 +23,35 @@ done
 # Run from the script's directory so the config files below are found regardless of where install.sh is invoked from
 cd "$(dirname "$0")" || { echo -e "ERROR: cannot cd to the ezsh directory. Aborting.\n"; exit 1; }
 
-if command -v zsh &> /dev/null && command -v git &> /dev/null && command -v wget &> /dev/null; then
-    echo -e "ZSH Git Wget are already installed\n"
-else
-    if sudo apt install -y zsh git wget autoconf || sudo pacman -S zsh git wget || sudo dnf install -y zsh git wget || sudo yum install -y zsh git wget || brew install git zsh wget || pkg install git zsh wget ; then
-        echo -e "zsh wget git wget Installed\n"
-    else
-        echo -e "Please install the following packages first, then try again: zsh git wget \n" && exit
-    fi
+if [ "$(id -u)" = 0 ]; then
+    echo -e "NOTE: running as root, the setup will be installed for the root user\n"
 fi
+
+# Check required commands and tell the user exactly how to install any that are missing
+missing=()
+for cmd in zsh git wget; do
+    command -v "$cmd" &> /dev/null || missing+=("$cmd")
+done
+if [ ${#missing[@]} -gt 0 ]; then
+    echo -e "Missing required commands: ${missing[*]}\n"
+    if command -v apt &> /dev/null; then pm_cmd="apt install -y"
+    elif command -v pacman &> /dev/null; then pm_cmd="pacman -S"
+    elif command -v dnf &> /dev/null; then pm_cmd="dnf install -y"
+    elif command -v yum &> /dev/null; then pm_cmd="yum install -y"
+    elif command -v brew &> /dev/null; then pm_cmd="brew install"
+    elif command -v pkg &> /dev/null; then pm_cmd="pkg install"
+    else pm_cmd=""
+    fi
+    if [ -n "$pm_cmd" ]; then
+        sudo_prefix="sudo "
+        if [ "$(id -u)" = 0 ] || [ "${pm_cmd%% *}" = "brew" ]; then sudo_prefix=""; fi
+        echo -e "Install them with: ${sudo_prefix}${pm_cmd} ${missing[*]}\nThen re-run this script.\n"
+    else
+        echo -e "Please install: ${missing[*]} using your system's package manager, then re-run this script.\n"
+    fi
+    exit 1
+fi
+echo -e "zsh, git and wget are already installed\n"
 
 if [ -f "$HOME/.zshrc" ]; then # backup .zshrc; timestamped so same-day re-runs never overwrite an existing backup
     zshrc_backup="$HOME/.zshrc-backup-$(date +"%Y-%m-%d_%H%M%S")"
@@ -173,16 +193,29 @@ else
 fi
 if [ "$cp_hist_flag" = true ]; then
     echo -e "\nCopying bash_history to zsh_history\n"
-    if command -v python &>/dev/null; then
-        wget -q --show-progress https://gist.githubusercontent.com/muendelezaji/c14722ab66b505a49861b8a74e52b274/raw/49f0fb7f661bdf794742257f58950d209dd6cb62/bash-to-zsh-hist.py
-        cat ~/.bash_history | python bash-to-zsh-hist.py >> ~/.zsh_history
-    else
-        if command -v python3 &>/dev/null; then
-            wget -q --show-progress https://gist.githubusercontent.com/muendelezaji/c14722ab66b505a49861b8a74e52b274/raw/49f0fb7f661bdf794742257f58950d209dd6cb62/bash-to-zsh-hist.py
-            cat ~/.bash_history | python3 bash-to-zsh-hist.py >> ~/.zsh_history
+    py_bin=""
+    command -v python3 &> /dev/null && py_bin=python3
+    if [ -z "$py_bin" ] && command -v python &> /dev/null; then py_bin=python; fi
+    if [ -n "$py_bin" ] && [ -f "$HOME/.bash_history" ]; then
+        # Convert bash history and place it BEFORE the existing zsh history, with
+        # timestamps ending just before the oldest existing zsh entry
+        first_zsh_ts=$(sed -n '1s/^: \([0-9]\{1,\}\):.*/\1/p' "$HOME/.zsh_history" 2>/dev/null)
+        [ -z "$first_zsh_ts" ] && first_zsh_ts=$(date +%s)
+        zsh_hist_tmp=$(mktemp)
+        if "$py_bin" bash-to-zsh-hist.py "$first_zsh_ts" < "$HOME/.bash_history" > "$zsh_hist_tmp"; then
+            if [ -f "$HOME/.zsh_history" ]; then
+                cat "$HOME/.zsh_history" >> "$zsh_hist_tmp"
+            fi
+            mv "$zsh_hist_tmp" "$HOME/.zsh_history"
+            echo -e "Copied bash history into ~/.zsh_history, with bash entries first\n"
         else
-            echo "Python is not installed, can't copy bash_history to zsh_history\n"
+            echo -e "ERROR: bash to zsh history conversion failed\n"
+            rm -f "$zsh_hist_tmp"
         fi
+    elif [ -z "$py_bin" ]; then
+        echo -e "Python is not installed, can't copy bash_history to zsh_history\n"
+    else
+        echo -e "~/.bash_history not found, nothing to copy\n"
     fi
 else
     echo -e "\nNot copying bash_history to zsh_history, as --cp-hist or -c is not supplied\n"
