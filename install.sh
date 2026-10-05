@@ -8,6 +8,7 @@ usage() {
     echo "Usage: ./install.sh [-c|--cp-hist] [-n|--non-interactive]"
     echo "  -c, --cp-hist          copy ~/.bash_history into ~/.zsh_history (only use this the first time)"
     echo "  -n, --non-interactive  don't change the default shell or run omz update at the end"
+    echo "  -h, --help             show this help"
 }
 
 # Loop through all arguments
@@ -26,14 +27,16 @@ do
             ;;
         *)
             echo -e "Unknown option: $arg\n" >&2
-            usage
+            usage >&2
             exit 1
             ;;
     esac
 done
 
 # Run from the script's directory so the config files below are found regardless of where install.sh is invoked from
-cd "$(dirname "$0")" || { echo -e "ERROR: cannot cd to the ezsh directory. Aborting.\n"; exit 1; }
+# (keep the absolute path; the working directory changes when existing plugins are updated below)
+ezsh_dir="$(cd "$(dirname "$0")" && pwd)" || { echo -e "ERROR: cannot cd to the ezsh directory. Aborting.\n"; exit 1; }
+cd "$ezsh_dir"
 
 if [ "$(id -u)" = 0 ]; then
     echo -e "NOTE: running as root, the setup will be installed for the root user\n"
@@ -94,7 +97,7 @@ fi
 
 sleep 1
 if [ ! -f "$HOME/.config/ezsh/oh-my-zsh/oh-my-zsh.sh" ]; then    # .zshrc sources this file; abort instead of copying it and leaving a broken shell
-    echo -e "ERROR: oh-my-zsh did not install correctly. Aborting; your previous .zshrc is kept as ~/.zshrc-backup-*\n"
+    echo -e "ERROR: oh-my-zsh did not install correctly. Aborting; any previous .zshrc is preserved as ~/.zshrc-backup-*\n"
     exit 1
 fi
 
@@ -208,7 +211,7 @@ if [ "$cp_hist_flag" = true ]; then
         first_zsh_ts=$(sed -n '1s/^: \([0-9]\{1,\}\):.*/\1/p' "$HOME/.zsh_history" 2>/dev/null)
         [ -z "$first_zsh_ts" ] && first_zsh_ts=$(date +%s)
         zsh_hist_tmp=$(mktemp)
-        if "$py_bin" bash-to-zsh-hist.py "$first_zsh_ts" < "$HOME/.bash_history" > "$zsh_hist_tmp"; then
+        if "$py_bin" "$ezsh_dir/bash-to-zsh-hist.py" "$first_zsh_ts" < "$HOME/.bash_history" > "$zsh_hist_tmp"; then
             if [ -f "$HOME/.zsh_history" ]; then
                 cat "$HOME/.zsh_history" >> "$zsh_hist_tmp"
             fi
@@ -241,7 +244,7 @@ else
         echo -e "Installation complete, exit terminal and enter a new zsh session"
         echo -e "In a new zsh session manually run: build-fzf-tab-module"
     else
-        echo -e "ERROR: could not change the default shell. Run this manually, then start a new zsh session run:\n sudo chsh -s $zsh_bin\n"
+        echo -e "ERROR: could not change the default shell. Run this manually, then start a new zsh session:\n sudo chsh -s $zsh_bin\n"
     fi
 fi
 exit
