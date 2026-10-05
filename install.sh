@@ -179,13 +179,6 @@ else
     echo -e "Marker Installation Had Issues\n"
 fi
 
-# if git clone --depth 1 https://github.com/todotxt/todo.txt-cli.git ~/.config/ezsh/todo; then :
-# else
-#     cd ~/.config/ezsh/todo && git fetch --all && git reset --hard origin/master
-# fi
-# mkdir ~/.config/ezsh/todo/bin ; cp -f ~/.config/ezsh/todo/todo.sh ~/.config/ezsh/todo/bin/todo.sh # cp todo.sh to ./bin so only it is included in $PATH
-# #touch ~/.todo/config     # needs it, otherwise spits error , yeah a bug in todo
-# ln -s ~/.config/ezsh/todo ~/.todo
 if [ ! -e ~/.config/ezsh/bin/todo.sh ]; then    # -e follows symlinks, so a dangling link is also treated as not installed
     echo -e "Installing todo.sh in ~/.config/ezsh/todo\n"
     mkdir -p ~/.config/ezsh/bin
@@ -236,7 +229,6 @@ if [ "$noninteractive_flag" = true ]; then
     echo -e "Make sure to change zsh to default shell by running: chsh -s $zsh_bin"
     echo -e "In a new zsh session manually run: build-fzf-tab-module"
 else
-    # source ~/.zshrc
     echo -e "\nSudo access is needed to change default shell\n"
 
     if chsh -s "$zsh_bin"; then

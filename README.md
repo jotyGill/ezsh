@@ -8,7 +8,7 @@ Quickly install and setup zsh and oh-my-zsh (https://github.com/ohmyzsh/ohmyzsh/
 * history-substring-search (https://github.com/zsh-users/zsh-history-substring-search)
 * fzf (https://github.com/junegunn/fzf)
 * k (https://github.com/supercrabtree/k)
-* marker (https://github.com/pindexis/marker)
+* markerpen (https://github.com/jotyGill/marker) - fork of [marker](https://github.com/pindexis/marker)
 * todotxt (https://github.com/todotxt/todo.txt-cli)
 
 Sets following useful aliases and ohmyzsh plugins. **You can add more or overwrite these in your personal zsh config files under `~/.config/ezsh/zshrc/`** 
@@ -20,7 +20,7 @@ Sets following useful aliases and ohmyzsh plugins. **You can add more or overwri
 * cheat - (https://github.com/chubin/cheat.sh)        - cheatsheets in the terminal!
 * speedtest - (curl -s https://raw.githubusercontent.com/sivel/speedtest-cli/master/speedtest.py | python3 -) run speedtest on the fly
 * dadjoke - (curl https://icanhazdadjoke.com)         - terminally sick jokes
-* ipgeo - (curl "http://api.db-ip.com/v2/free/$1")    - finds geo location from IP
+* ipgeo - (curl "https://api.db-ip.com/v2/free/$1")    - finds geo location from IP
 * [x="extract"](https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/extract)         - extract any compressed files
 * [z](https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/z)   - quickly jump to most visited directories
 * [sudo](https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/sudo)                - easily prefix your commands with sudo by pressing `esc` twice
@@ -70,4 +70,8 @@ in your personal config file under ~/.config/ezsh/zshrc/ . See example setup und
 Suggestions about more cool tools are always welcome :)
 
 ### To Uninstall
-To uninstall simply delete ~/.zshrc and ~/.config/ezsh/. The script creates a backup of your original .zshrc in the home folder with the filename indicating it's a backup. Rename it back to .zshrc
+``` bash
+rm -rf ~/.config/ezsh
+rm -f ~/.zshrc ~/.zcompdump* ~/.fzf.zsh ~/.todo.cfg
+```
+If ezsh backed up your previous .zshrc, restore it with `mv ~/.zshrc-backup-<date_time> ~/.zshrc`. The downloaded fonts can be removed with `rm -r ~/.fonts/*`.

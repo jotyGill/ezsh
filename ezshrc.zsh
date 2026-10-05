@@ -133,7 +133,7 @@ PATH="$NPM_PACKAGES/bin:$PATH"
 SAVEHIST=50000      #save upto 50,000 lines in history. oh-my-zsh default is 10,000
 #setopt hist_ignore_all_dups     # dont record duplicated entries in history during a single session
 
-alias myip="wget -qO- https://wtfismyip.com/text"	# quickly show external ip address
+alias myip="wget -qO- https://wtfismyip.com/text"    # quickly show external ip address
 alias l="ls --hyperlink=auto -lAhrtF"    # show all except . .. , sort by recent, / at the end of folders, clickable
 alias e="exit"
 alias ip="ip --color=auto"
@@ -172,9 +172,9 @@ dadjoke() {
 ipgeo() {
     # Specify ip or your ip will be used
     if [ "$1" ]; then
-        curl "http://api.db-ip.com/v2/free/$1"
+        curl "https://api.db-ip.com/v2/free/$1"
     else
-        curl "http://api.db-ip.com/v2/free/$(myip)"
+        curl "https://api.db-ip.com/v2/free/$(myip)"
     fi
 }
 
